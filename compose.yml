@@ -2,7 +2,10 @@ name: olympus
 
 services:
   web:
-    image: olympus-web:0.3
+    image: olympus-web:0.4
+    build:
+      context: ./docker/nginx
+      dockerfile: Dockerfile
     environment:
       OLYMPUS_APP_NAME: "Olympus - Compose"
       OLYMPUS_ENV: "laboratorio"
