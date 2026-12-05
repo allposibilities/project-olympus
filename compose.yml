@@ -1,6 +1,22 @@
 name: olympus
 
 services:
+  smoke:
+    image: olympus-web:0.3
+    profiles: ["test"]
+    entrypoint: ["/bin/sh","/tests/smoke-test.sh"]
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ./scripts/smoke-test.sh
+        target: /tests/smoke-test.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - app
   web:
     image: olympus-web:0.4
     build:
