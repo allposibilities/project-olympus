@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 
 app = Flask(__name__)
@@ -9,8 +10,8 @@ def health():
 @app.get("/")
 def home():
     return {
-        "application":"Olympus-api",
-        "environment":"desarrollo",
+        "application":os.getenv("OLYMPUS_APP_NAME","Olympus-api"),
+        "environment":os.getenv("OLYMPUS_ENV","desarrollo"),
         "version":"0.1"
-        }
+    }
 
