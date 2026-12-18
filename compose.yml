@@ -1,6 +1,48 @@
 name: olympus
 
 services:
+  api:
+    image: olympus-api:0.1
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    environment:
+      OLYMPUS_APP_NAME: "Olympus-api"
+      OLYMPUS_ENV: "laboratorio"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import json
+          import urllib.request
+          import sys
+          response = urllib.request.urlopen("http://127.0.0.1:5000/health", timeout=3)
+          data = json.load(response)
+          sys.exit(0 if data.get("status") == "ok" else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - app
+  smoke-api:
+    image: olympus-api:0.1
+    profiles: ["test"]
+    entrypoint: ["python", "/tests/smoke-api.py"]
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ./scripts/smoke-api.py
+        target: /tests/smoke-api.py
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - app
   smoke:
     image: olympus-web:0.3
     profiles: ["test"]
@@ -47,4 +89,3 @@ services:
 networks:
   app:
     driver: bridge
-
